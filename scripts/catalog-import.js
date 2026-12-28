@@ -133,7 +133,7 @@ async function main() {
   for(const game of games) {
     while(requests<MAX_REQUESTS) {
       const result=await pool.query(`SELECT * FROM catalog_sets WHERE game_code=$1
-        AND COALESCE(total_cards,0)>pages_imported*200
+        AND (total_cards IS NULL OR total_cards>pages_imported*200)
         ORDER BY release_date NULLS FIRST,set_id LIMIT 1`,[game.code]);
       const set=result.rows[0]; if(!set) break;
       const state=await pool.query("SELECT status FROM catalog_sync_state WHERE game_code=$1",[game.code]);
@@ -165,7 +165,7 @@ main().catch(async e=>{
   if(e.code!=="BATCH_LIMIT") {
     await pool.query(`UPDATE catalog_sync_state SET status='error',last_error=$2,updated_at=NOW()
       WHERE game_code=(SELECT game_code FROM catalog_sync_state ORDER BY updated_at DESC LIMIT 1)`,
-      ["",String(e.message).slice(0,450)]).catch(()=>{});
+      [String(e.message).slice(0,450)]).catch(()=>{});
     process.exitCode=1;
   }
 }).finally(()=>pool.end());
