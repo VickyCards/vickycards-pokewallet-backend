@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: vickycards-pokewallet-backend
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      - key: POKEWALLET_API_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://bcz0yk-hp.myshopify.com
+      - key: CATALOG_SYNC_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vickycards-card-catalog
+          property: connectionString
+
+databases:
+  - name: vickycards-card-catalog
+    plan: free
+    region: frankfurt
