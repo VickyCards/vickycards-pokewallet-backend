@@ -20,6 +20,29 @@ services:
           name: vickycards-card-catalog
           property: connectionString
 
+  - type: cron
+    name: vickycards-all-tcg-catalog-import
+    runtime: node
+    region: frankfurt
+    plan: 0.5c-512mb
+    schedule: "15 * * * *"
+    buildCommand: npm install
+    startCommand: npm run catalog:import
+    envVars:
+      - key: POKEWALLET_API_KEY
+        fromService:
+          type: web
+          name: vickycards-pokewallet-backend
+          envVar: POKEWALLET_API_KEY
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vickycards-card-catalog
+          property: connectionString
+      - key: CATALOG_REQUESTS_PER_RUN
+        value: "25"
+      - key: CATALOG_REQUEST_DELAY_MS
+        value: "1200"
+
 databases:
   - name: vickycards-card-catalog
     plan: free
