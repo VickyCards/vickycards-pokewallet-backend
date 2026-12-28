@@ -23,7 +23,7 @@ app.use(helmet());
 app.use(cors({
   origin(origin, callback) {
     // Requests without an Origin header (health checks/server-to-server) are allowed.
-    if (!origin || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+    if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
     }
     return callback(new Error("Origin not allowed by CORS"));
