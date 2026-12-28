@@ -279,5 +279,5 @@ app.use((err,_req,res,_next) => {
   console.error(err.message);
   res.status(err.status===404?404:err.status===429?429:502).json({error:"Anfrage konnte nicht verarbeitet werden.",upstreamStatus:err.status||null});
 });
-initDb().catch(e=>console.error("Database initialization failed:",e.message));
+initDb().then(()=>{ console.log("Catalog database ready; starting first background import batch."); runPokemonBatch(8); }).catch(e=>console.error("Database initialization failed:",e.message));
 app.listen(PORT,"0.0.0.0",()=>console.log("Vickycards PokéWallet backend listening on port "+PORT));
