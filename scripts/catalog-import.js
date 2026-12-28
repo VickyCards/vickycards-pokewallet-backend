@@ -163,7 +163,7 @@ async function main() {
 main().catch(async e=>{
   console.error("Catalog batch failed:",e.message);
   if(e.code!=="BATCH_LIMIT") {
-    await pool.query(`UPDATE catalog_sync_state SET status='error',last_error=$2,updated_at=NOW()
+    await pool.query(`UPDATE catalog_sync_state SET status='error',last_error=$1,updated_at=NOW()
       WHERE game_code=(SELECT game_code FROM catalog_sync_state ORDER BY updated_at DESC LIMIT 1)`,
       [String(e.message).slice(0,450)]).catch(()=>{});
     process.exitCode=1;
