@@ -81,6 +81,7 @@ async function initDb() {
       language TEXT,
       release_date TEXT,
       total_cards INTEGER,
+      pages_imported INTEGER NOT NULL DEFAULT 0,
       raw JSONB NOT NULL,
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY (game_code, set_id)
@@ -101,6 +102,7 @@ async function initDb() {
       updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY (game_code, card_id)
     );
+    ALTER TABLE catalog_sets ADD COLUMN IF NOT EXISTS pages_imported INTEGER NOT NULL DEFAULT 0;
     CREATE INDEX IF NOT EXISTS catalog_cards_name_idx ON catalog_cards (game_code, lower(card_name));
     CREATE INDEX IF NOT EXISTS catalog_cards_set_idx ON catalog_cards (game_code, set_id);
     CREATE TABLE IF NOT EXISTS catalog_sync_state (
@@ -279,5 +281,5 @@ app.use((err,_req,res,_next) => {
   console.error(err.message);
   res.status(err.status===404?404:err.status===429?429:502).json({error:"Anfrage konnte nicht verarbeitet werden.",upstreamStatus:err.status||null});
 });
-initDb().then(()=>{ console.log("Catalog database ready; starting first background import batch."); runPokemonBatch(8); }).catch(e=>console.error("Database initialization failed:",e.message));
+initDb().then(()=>console.log("Catalog database ready. Scheduled importer runs separately.")).catch(e=>console.error("Database initialization failed:",e.message));
 app.listen(PORT,"0.0.0.0",()=>console.log("Vickycards PokéWallet backend listening on port "+PORT));
