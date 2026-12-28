@@ -119,16 +119,10 @@ async function main() {
   console.log("Detected games:",games.map(g=>g.code).join(", "));
   for(const game of games) {
     if(requests>=MAX_REQUESTS) break;
-    const existing=await pool.query("SELECT COUNT(*)::int AS n FROM catalog_sets WHERE game_code=$1",[game.code]);
-    if(!existing.rows[0].n) {
-      const setsData=await api(game.setsPath);
-      const sets=arr(setsData);
-      await saveSets(game,sets);
-      console.log(game.code+": stored "+sets.length+" sets");
-    } else {
-      await pool.query("INSERT INTO catalog_sync_state(game_code,game_name,status,phase,sets_total) VALUES($1,$2,'running','cards',$3) ON CONFLICT(game_code) DO UPDATE SET game_name=EXCLUDED.game_name,phase='cards',updated_at=NOW()",
-        [game.code,game.name,existing.rows[0].n]);
-    }
+    const setsData=await api(game.setsPath);
+    const sets=arr(setsData);
+    await saveSets(game,sets);
+    console.log(game.code+": refreshed "+sets.length+" sets");
   }
   for(const game of games) {
     while(requests<MAX_REQUESTS) {
