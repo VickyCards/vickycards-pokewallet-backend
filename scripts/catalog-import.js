@@ -62,7 +62,7 @@ async function saveSets(game, list) {
   for (const x of list) {
     const id = String(x.set_id ?? x.id ?? x.set_code ?? x.code ?? "");
     if (!id) continue;
-    const total = Number(x.card_count ?? ((Number(x.card_count)||0)+(Number(x.sealed_count)||0)));
+    const total = Number(x.total_cards ?? ((Number(x.card_count)||0)+(Number(x.sealed_count)||0)));
     await pool.query(`INSERT INTO catalog_sets(game_code,set_id,set_code,name,language,release_date,total_cards,raw)
       VALUES($1,$2,$3,$4,$5,$6,$7,$8)
       ON CONFLICT(game_code,set_id) DO UPDATE SET set_code=EXCLUDED.set_code,name=EXCLUDED.name,
